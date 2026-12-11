@@ -62,17 +62,13 @@ public with sharing class OneSpanJSONHelper
      */
     private static String removeNullProperties(String jsonString)
     {
-        if(String.isNotEmpty(jsonString))       
+        if(String.isNotEmpty(jsonString))
         {
-            jsonString = jsonString.replaceAll('\"[^\"]*\" *: *null *, *','');
-            jsonString = jsonString.replaceAll('\"[^\"]*\" *: *null *','');
-            jsonString = jsonString.replaceAll(',{2,}', ',');
-            jsonString = jsonString.replace('{,', '{');
-            jsonString = jsonString.replace(',}', '}');
-            jsonString = jsonString.replace('[,', '[');
-            jsonString = jsonString.replace(',]', ']');
+            jsonString = jsonString.replaceAll('\"[^\"]*\" *: *null *, *', '');
+            jsonString = jsonString.replaceAll(', *\"[^\"]*\" *: *null *', '');
+            jsonString = jsonString.replaceAll('\"[^\"]*\" *: *null *', '');
         }
-    
+
         return jsonString;
     }
 

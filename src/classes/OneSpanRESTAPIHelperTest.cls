@@ -701,6 +701,49 @@ public class OneSpanRESTAPIHelperTest
         System.assertEquals('packName', response.name);
     }
 
+    /**
+     * Test method for getPackage (PB-129154): a response with spaces after commas, null values that are
+     * the last property of their object (settings.ceremony.events.complete.redirect,
+     * settings.transactionAttributes) and text tag JSON split across ese_document_texttag_json_N
+     * attributes must still deserialize
+     */
+    public static testMethod void testGetPackageWithNullLastProperties()
+    {
+        // Create custom setting for test
+        OneSpanTestDataUtility.createConnectionSetting();
+
+        Test.startTest();
+
+            // Set JSON response, formatted like the real GET /packages/{packageId} response
+            String mockResponse = '{"id": "pkg123", "name": "packName", "description": null, '
+                + '"documents": [{"id": "doc1", "name": "Doc 1", "extract": true, "data": {'
+                + '"ese_document_texttag_json_0": "[{\\"name\\":\\"{{esl:Lorem1:Capture:size(120,30)}}\\",\\"page\\":0,\\"top\\":73.68},{\\"name\\":\\"{{esl:Lor", '
+                + '"ese_document_texttag_json_1": "em2:Capture:size(120,30)}}\\",\\"page\\":0,\\"top\\":92.07}]"}, '
+                + '"description": null}], '
+                + '"settings": {"ceremony": {"events": {"complete": {"dialog": true, "redirect": null}}}, '
+                + '"integrationFrameworkWorkflows": [], "transactionAttributes": null}}';
+
+            // Response object
+            OneSpanAPIObjects.Package_x response = null;
+
+            // Set mock callout class
+            Test.setMock(HttpCalloutMock.class, new OneSpanServiceMock(mockResponse));
+
+            // Creates class that does callout
+            OneSpanRESTAPIHelper helper = new OneSpanRESTAPIHelper();
+            response = helper.getPackage('pkg123');
+
+        Test.stopTest();
+
+        // Verify result
+        System.assertEquals('pkg123', response.id);
+        System.assertEquals('packName', response.name);
+        System.assertEquals(1, response.documents.size());
+        System.assertEquals('Doc 1', response.documents[0].name);
+        System.assertEquals(true, response.settings.ceremony.events.complete.dialog);
+        System.assertEquals(null, response.settings.ceremony.events.complete.redirect);
+    }
+
         /**
      * Method to delete a package
      */
